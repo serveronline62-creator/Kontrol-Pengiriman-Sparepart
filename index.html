@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kontrol Pengiriman Sparepart</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<!-- ===== FIREBASE SDK (compat) ===== -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -24,7 +23,7 @@
   .logo{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.14);
     display:grid;place-items:center;font-size:22px;flex:none}
   .page-head h1{font-size:19px;font-weight:700;letter-spacing:.2px}
-  .page-head p{font-size:12px;color:#c7d2fe;margin-top:3px}
+  .page-head p{display:none !important}
   .head-badge{margin-left:auto;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
     padding:8px 14px;border-radius:10px;font-size:12px;font-weight:600}
   .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
@@ -56,14 +55,6 @@
   .btn.danger{background:#fee2e2;color:var(--red)}
   .btn.danger:hover{background:#fecaca}
   .btn:disabled{opacity:.6;cursor:not-allowed}
-  .hint-bar{
-    background:#fffbeb;border:1px solid #fde68a;color:#92400e;
-    padding:10px 16px;border-radius:10px;font-size:12px;font-weight:500;
-    margin-bottom:12px;display:flex;align-items:center;gap:9px;
-  }
-  .hint-bar .icon{font-size:15px}
-  .hint-bar b{color:#78350f}
-  .hint-bar code{background:#fef3c7;padding:1px 6px;border-radius:4px;font-family:'Consolas','Monaco',monospace;font-size:11.5px}
   .table-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .table-wrap{overflow:auto;max-height:calc(100vh - 380px);min-height:280px}
   .table-wrap::-webkit-scrollbar{width:12px;height:12px}
@@ -297,7 +288,6 @@
     opacity:0;transition:.28s;z-index:99;pointer-events:none;max-width:90vw;text-align:center}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-  /* ====== LOGIN / LOADING / USER CHIP ====== */
   .login-screen{position:fixed;inset:0;display:none;place-items:center;padding:20px;z-index:200;
     background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 55%,#0f766e 100%)}
   .login-screen.show{display:grid}
@@ -332,7 +322,6 @@
     padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;transition:.15s}
   .user-chip button:hover{background:rgba(239,68,68,.9)}
 
-  /* ====== EXPORT DROPDOWN ====== */
   .export-wrap{position:relative;display:inline-block}
   .export-menu{
     position:absolute;top:calc(100% + 6px);left:0;z-index:30;
@@ -366,7 +355,6 @@
 </head>
 <body>
 
-<!-- ================= LOGIN ================= -->
 <div class="login-screen" id="loginScreen">
   <div class="login-card">
     <div class="login-logo">📦</div>
@@ -388,7 +376,6 @@
   </div>
 </div>
 
-<!-- ================= LOADING ================= -->
 <div class="loading-screen show" id="loadingScreen">
   <div>
     <div class="spinner"></div>
@@ -396,14 +383,12 @@
   </div>
 </div>
 
-<!-- ================= APP ================= -->
 <div id="appWrap" style="display:none">
 
 <div class="page-head">
   <div class="logo">📦</div>
   <div>
     <h1>Kontrol Pengiriman Sparepart</h1>
-    <p>Klik sel kolom <b>info pengiriman</b> &amp; <b>BUKTI TERIMA</b> untuk input manual · Klik baris untuk lihat detail item</p>
   </div>
   <div class="head-badge">📅 <span id="today"></span></div>
   <div class="user-chip" id="userChip">
@@ -438,7 +423,7 @@
         <span class="em-icon">📋</span>
         <span>
           <span style="display:block">Data Lengkap (per Item)</span>
-          <span class="em-sub">Semua kolom · 1 baris = 1 part number · Nomor urut direset per grup</span>
+          <span class="em-sub">Semua kolom · 1 baris = 1 part number · Termasuk kolom BUKTI TERIMA</span>
         </span>
       </button>
       <div class="em-sep"></div>
@@ -455,19 +440,6 @@
   <button class="btn primary" id="addBtn">＋ Tambah Data</button>
 </div>
 
-<div class="hint-bar">
-  <span class="icon">💡</span>
-  <span>
-    Kolom <b>Nomor Surat Jalan ke P3</b>, <b>Dikonfirmasi Tanggal</b>, <b>Sjl KPG - SBY</b>, <b>Tgl Kirim KPG - SBY</b>, <b>NAMA EXPEDISI</b>, <b>NO. RESI / TRACKING EXPEDISI</b>, <b>Sjl SBY</b>, <b>Tgl Kirim SBY</b>, <b>NO TRUK | DRIVER</b>, <b>Diubah Oleh</b>, <b>Diubah Pada</b>, dan <b>TCODE</b> bisa <b>langsung diklik &amp; diketik</b> di sel-nya.
-    Kolom <b>TCODE</b> otomatis terisi <b>3 huruf pertama</b> dari <b>Bukti Transaksi Kirim</b>
-    (contoh: <code>KKG/KPG/SV/26/06/003</code> → <b>KKG</b>, <code>TRU/KPG/SV/26/06/006</code> → <b>TRU</b>).
-    Tekan <b>Enter</b> untuk simpan, <b>Esc</b> untuk batal.
-    <br><span style="color:#78350f">🟩 Kolom <b>BUKTI TERIMA</b> di tabel utama menampilkan semua nilai unik per grup — klik sel untuk mengisi sekaligus ke semua item di grup tersebut.</span>
-    <br><span style="color:#78350f">💾 Tombol <b>Download Excel</b> punya 2 opsi: <b>Data Lengkap (per Item)</b> dan <b>Tampilan Depan (per Grup)</b>. Nomor urut di-export otomatis dibuat baru & berurutan (1, 2, 3, …) direset per grup Bukti Transaksi Kirim. Kolom <b>BUKTI TERIMA</b> ikut terekspor otomatis.</span>
-    <br><span style="color:#78350f">📎 Tombol <b>Upload Bukti Terima</b> mencocokkan baris file dengan data existing berdasarkan kolom <b>Bukti Transaksi Kirim</b> (dan <b>Part Number</b> jika ada), lalu mengisi kolom <b>Bukti Terima</b> secara otomatis.</span>
-  </span>
-</div>
-
 <div class="table-card">
   <div class="table-wrap">
     <table class="main-table">
@@ -477,7 +449,6 @@
   </div>
 </div>
 
-<!-- META MODAL -->
 <div class="overlay" id="metaOverlay">
   <div class="modal medium">
     <div class="modal-head">
@@ -502,7 +473,6 @@
   </div>
 </div>
 
-<!-- DETAIL MODAL -->
 <div class="overlay" id="detailOverlay">
   <div class="modal wide">
     <div class="modal-head">
@@ -531,7 +501,6 @@
   </div>
 </div>
 
-<!-- FORM MODAL -->
 <div class="overlay" id="overlay">
   <div class="modal">
     <div class="modal-head">
@@ -553,7 +522,6 @@
   </div>
 </div>
 
-<!-- IMPORT MODAL -->
 <div class="overlay" id="importOverlay">
   <div class="modal small">
     <div class="modal-head">
@@ -611,7 +579,6 @@
   </div>
 </div>
 
-<!-- ============ MODAL UPLOAD BUKTI TERIMA ============ -->
 <div class="overlay" id="buktiTerimaOverlay">
   <div class="modal small">
     <div class="modal-head">
@@ -629,7 +596,7 @@
         <div class="icon">📎</div>
         <div class="ttl">Klik atau tarik file Excel ke sini</div>
         <div class="hint">
-          Wajib: kolom <b>Bukti Transaksi Kirim</b> &amp; <b>Bukti Terima</b> ·
+          Wajib: kolom <b>Bukti Transaksi Kirim</b> &amp; <b>BUKTI TERIMA</b> ·
           Opsional: <b>Part Number</b> (untuk pencocokan per part)
         </div>
       </div>
@@ -664,14 +631,11 @@
   </div>
 </div>
 
-</div><!-- /#appWrap -->
+</div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-/* =========================================================
-   FIELD DEFINITIONS
-   ========================================================= */
 const FIELDS = [
   { key:'nomor',                label:'Nomor',                   type:'text'   },
   { key:'site',                 label:'Site',                    type:'text'   },
@@ -692,7 +656,7 @@ const FIELDS = [
   { key:'buktiReservasi',       label:'Bukti Reservasi',         type:'text'   },
   { key:'nomorPO',              label:'Nomor PO',                type:'text'   },
   { key:'invoiceKeHIT',         label:'Invoice Ke HIT',          type:'text'   },
-  { key:'buktiTerima',          label:'Bukti Terima',            type:'text'   },
+  { key:'buktiTerima',          label:'BUKTI TERIMA',            type:'text'   },
   { key:'analisisSA',           label:'Analisis SA',             type:'textarea' }
 ];
 
@@ -715,9 +679,6 @@ const NO_BUKTI_KEY = '(Tanpa Bukti Transaksi Kirim)';
 const STORAGE_KEY  = 'kontrol_sparepart_v1';
 const META_KEY     = 'kontrol_sparepart_groupmeta_v1';
 
-/* =========================================================
-   AUTO TCODE
-   ========================================================= */
 function deriveTcode(btk){
   const s = String(btk || '').trim();
   if(!s || s === NO_BUKTI_KEY) return '';
@@ -726,9 +687,6 @@ function deriveTcode(btk){
   return clean.slice(0, 3).toUpperCase();
 }
 
-/* =========================================================
-   SEED
-   ========================================================= */
 function seed(){
   return [
     { id:1, nomor:'1', site:'JKT-01', buktiTransaksiKirim:'KKG/KPG/SV/26/08/003', tanggalReservasi:'2024-06-03',
@@ -763,7 +721,7 @@ function seed(){
       buktiServiceCall:'SC-88255', buktiServiceJob:'SJ-4455', statusServiceCall:'Open',
       partNumber:'PN-EY3344', deskripsiPartNumber:'Sensor Tekanan Oli', qty:'2',
       nomorSeriMaterial:'SN-221188', kembaliKePabrik:'Tidak', klaimKeHIT:'Tidak',
-      lokasiReservasi:'Gudang Medan', lokasiStok:'Rak B-09', lokasiTujuan:'Site MDN-03',
+      lokasiReservasi:'Gudang Medan', lokasiStok:'B-09', lokasiTujuan:'Site MDN-03',
       buktiReservasi:'RSV-0102', nomorPO:'PO-4500155', invoiceKeHIT:'-',
       buktiTerima:'-', analisisSA:'-' }
   ];
@@ -802,9 +760,6 @@ function seedMeta(){
   };
 }
 
-/* =========================================================
-   STATE
-   ========================================================= */
 let data = [];
 let groupMeta = {};
 let editingId = null;
@@ -825,9 +780,6 @@ function toast(msg){
   t._tm = setTimeout(()=>t.classList.remove('show'), 2000);
 }
 
-/* =========================================================
-   LOCAL STORAGE
-   ========================================================= */
 function loadData(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -849,20 +801,12 @@ function saveMeta(){
   if(fsReady && !suppressPush) pushToFirestore();
 }
 
-/* =========================================================
-   GROUPING
-   ========================================================= */
 function groupKey(d){
   const v = String(d.buktiTransaksiKirim || '').trim();
   return v || NO_BUKTI_KEY;
 }
-function getMeta(key){
-  return groupMeta[key] || {};
-}
-function setMeta(key, obj){
-  groupMeta[key] = obj;
-  saveMeta();
-}
+function getMeta(key){ return groupMeta[key] || {}; }
+function setMeta(key, obj){ groupMeta[key] = obj; saveMeta(); }
 
 function getFilteredData(){
   const q      = $('#searchInput').value.trim().toLowerCase();
@@ -893,9 +837,6 @@ function getGroups(){
   return map;
 }
 
-/* =========================================================
-   MAIN TABLE HEADER — INCLUDE BUKTI TERIMA
-   ========================================================= */
 function buildMainHead(){
   const th = [
     '<th style="min-width:240px">Bukti Transaksi Kirim</th>',
@@ -910,13 +851,10 @@ function buildMainHead(){
   $('#mainThead').innerHTML = `<tr>${th}</tr>`;
 }
 
-/* =========================================================
-   RENDER MAIN TABLE — INCLUDE BUKTI TERIMA CELL
-   ========================================================= */
 function renderTable(){
   const groups = getGroups();
   const tbody  = $('#mainTbody');
-  const totalCols = 1 + GROUP_FIELDS.length + 3;   // +3 → Bukti Terima, Item, Aksi
+  const totalCols = 1 + GROUP_FIELDS.length + 3;
 
   if(groups.size === 0){
     const anyData = data.length > 0;
@@ -967,7 +905,6 @@ function renderTable(){
                     title="${esc(tip)}">${display}</td>`;
       }).join('');
 
-      // === BUKTI TERIMA per grup — tampilkan semua nilai unik ===
       const btValues = [...new Set(
         items.map(d => String(d.buktiTerima || '').trim()).filter(Boolean)
       )];
@@ -1031,9 +968,6 @@ function renderTable(){
   refreshSiteFilter();
 }
 
-/* =========================================================
-   INLINE CELL EDIT — route bt-edit-cell ke handler khusus
-   ========================================================= */
 function startEditCell(td){
   if(td.classList.contains('editing')) return;
 
@@ -1108,25 +1042,14 @@ function startEditCell(td){
   };
 
   inp.addEventListener('keydown', ev=>{
-    if(ev.key === 'Enter'){
-      ev.preventDefault();
-      finish(true);
-    }else if(ev.key === 'Escape'){
-      ev.preventDefault();
-      finish(false);
-    }else if(ev.key === 'Tab'){
-      finish(true);
-    }
+    if(ev.key === 'Enter'){ ev.preventDefault(); finish(true); }
+    else if(ev.key === 'Escape'){ ev.preventDefault(); finish(false); }
+    else if(ev.key === 'Tab'){ finish(true); }
   });
-  inp.addEventListener('blur', ()=>{
-    if(td.classList.contains('editing')) finish(true);
-  });
+  inp.addEventListener('blur', ()=>{ if(td.classList.contains('editing')) finish(true); });
   inp.addEventListener('click', ev=> ev.stopPropagation());
 }
 
-/* =========================================================
-   INLINE EDIT — BUKTI TERIMA (per grup → update semua item)
-   ========================================================= */
 function startEditBuktiTerimaCell(td){
   if(td.classList.contains('editing')) return;
 
@@ -1159,9 +1082,7 @@ function startEditBuktiTerimaCell(td){
       const btList = [...new Set(
         items.map(d => String(d.buktiTerima || '').trim()).filter(Boolean)
       )];
-      td.innerHTML = btList.length
-        ? esc(btList.join(', '))
-        : '<span class="meta-empty">—</span>';
+      td.innerHTML = btList.length ? esc(btList.join(', ')) : '<span class="meta-empty">—</span>';
 
       toast(`💾 Bukti Terima disimpan ke ${items.length} item`);
     }else{
@@ -1170,25 +1091,14 @@ function startEditBuktiTerimaCell(td){
   };
 
   inp.addEventListener('keydown', ev=>{
-    if(ev.key === 'Enter'){
-      ev.preventDefault();
-      finish(true);
-    }else if(ev.key === 'Escape'){
-      ev.preventDefault();
-      finish(false);
-    }else if(ev.key === 'Tab'){
-      finish(true);
-    }
+    if(ev.key === 'Enter'){ ev.preventDefault(); finish(true); }
+    else if(ev.key === 'Escape'){ ev.preventDefault(); finish(false); }
+    else if(ev.key === 'Tab'){ finish(true); }
   });
-  inp.addEventListener('blur', ()=>{
-    if(td.classList.contains('editing')) finish(true);
-  });
+  inp.addEventListener('blur', ()=>{ if(td.classList.contains('editing')) finish(true); });
   inp.addEventListener('click', ev=> ev.stopPropagation());
 }
 
-/* =========================================================
-   STATS & FILTER
-   ========================================================= */
 function updateStats(){
   const filtered = getFilteredData();
   const groups   = getGroups();
@@ -1206,9 +1116,6 @@ function refreshSiteFilter(){
   if(sites.includes(cur)) sel.value = cur;
 }
 
-/* =========================================================
-   META MODAL
-   ========================================================= */
 function buildMetaForm(){
   $('#metaForm').innerHTML = GROUP_FIELDS.map(f=>{
     let input;
@@ -1237,9 +1144,7 @@ function openMetaModal(key){
     const el = form.elements[f.key];
     if(!el) return;
     let v = meta[f.key] ?? '';
-    if(f.key === 'tcode' && !v){
-      v = deriveTcode(key);
-    }
+    if(f.key === 'tcode' && !v) v = deriveTcode(key);
     el.value = v;
   });
   if(currentUser && form.elements['diubahOleh'] && !form.elements['diubahOleh'].value){
@@ -1266,9 +1171,6 @@ function saveMetaRecord(){
   toast('✅ Info pengiriman disimpan');
 }
 
-/* =========================================================
-   DETAIL MODAL
-   ========================================================= */
 function openDetail(key){
   currentDetailKey = key;
   renderDetail();
@@ -1303,11 +1205,7 @@ function renderDetail(){
   $('#detailTbody').innerHTML = items.map((d, idx)=>{
     const tds = FIELDS.map(f=>{
       const v = d[f.key] ?? '';
-
-      if(f.key === 'nomor'){
-        return `<td class="qty-cell" style="color:#2563eb;font-weight:700">${idx + 1}</td>`;
-      }
-
+      if(f.key === 'nomor') return `<td class="qty-cell" style="color:#2563eb;font-weight:700">${idx + 1}</td>`;
       if(f.key === 'statusServiceCall'){
         const cls = String(v).toLowerCase();
         return `<td><span class="pill ${cls}">${esc(v || '-')}</span></td>`;
@@ -1364,9 +1262,6 @@ function renderDetail(){
   $('#detailSummary').innerHTML = `Total <b>${items.length}</b> item · <b>${totalQty}</b> qty`;
 }
 
-/* =========================================================
-   FORM RECORD ITEM
-   ========================================================= */
 function buildForm(){
   $('#dataForm').innerHTML = FIELDS.map(f=>{
     const wide = (f.type === 'textarea') ? ' full' : '';
@@ -1443,10 +1338,7 @@ function saveRecord(){
     const m = getMeta(gk);
     if(!m.tcode){
       const derived = deriveTcode(gk);
-      if(derived){
-        m.tcode = derived;
-        setMeta(gk, m);
-      }
+      if(derived){ m.tcode = derived; setMeta(gk, m); }
     }
   }
 
@@ -1465,9 +1357,6 @@ function deleteRecord(){
   toast('🗑 Data dihapus');
 }
 
-/* =========================================================
-   EXCEL EXPORT
-   ========================================================= */
 function getExportFields(){
   const out = [];
   FIELDS.forEach(f => out.push(f));
@@ -1482,9 +1371,7 @@ function recordToLabeled(d){
     let v;
     if(f.isMeta){
       v = meta[f.key] ?? '';
-      if(f.key === 'tcode' && !v){
-        v = deriveTcode(groupKey(d));
-      }
+      if(f.key === 'tcode' && !v) v = deriveTcode(groupKey(d));
       if(f.type === 'datetime-local' && v) v = String(v).replace('T',' ');
     }else{
       v = d[f.key] ?? '';
@@ -1507,7 +1394,6 @@ function autoWidths(rows, headers){
   });
 }
 
-/* EXPORT: Data Lengkap (per Item) */
 function exportExcel(){
   const filtered = getFilteredData();
   if(!filtered.length){ toast('⚠️ Tidak ada data untuk di-export'); return; }
@@ -1527,6 +1413,9 @@ function exportExcel(){
     o['Nomor'] = counters[gk];
     return o;
   });
+
+  rows.forEach(r => { if(r['BUKTI TERIMA'] === undefined) r['BUKTI TERIMA'] = ''; });
+  const btColIdx = headers.indexOf('BUKTI TERIMA') + 1;
 
   const ws = XLSX.utils.json_to_sheet(rows, { header: headers });
   ws['!cols'] = autoWidths(rows, headers);
@@ -1549,22 +1438,22 @@ function exportExcel(){
     ['Filter Status', $('#statusFilter').value || 'Semua'],
     ['Kata Kunci', $('#searchInput').value.trim() || '-'],
     [''],
+    ['KOLOM "BUKTI TERIMA"', `Ada di kolom ke-${btColIdx} (antara "Invoice Ke HIT" dan "Analisis SA")`],
+    [''],
     ['Catatan', 'Nomor urut di-reset per grup Bukti Transaksi Kirim (1, 2, 3, …)'],
     ['Catatan', 'Baris diurutkan per Bukti Transaksi Kirim lalu nomor lama'],
     ['Catatan', 'Kolom info pengiriman berada di paling kanan (setelah Analisis SA)'],
-    ['Catatan', 'TCODE otomatis = 3 huruf pertama dari Bukti Transaksi Kirim'],
-    ['Catatan', 'Kolom BUKTI TERIMA berada di antara Invoice Ke HIT dan Analisis SA']
+    ['Catatan', 'TCODE otomatis = 3 huruf pertama dari Bukti Transaksi Kirim']
   ];
   const wsInfo = XLSX.utils.aoa_to_sheet(info);
-  wsInfo['!cols'] = [{wch:26},{wch:56}];
+  wsInfo['!cols'] = [{wch:26},{wch:60}];
   XLSX.utils.book_append_sheet(wb, wsInfo, 'Info');
 
   const tgl = new Date().toISOString().slice(0,10);
   XLSX.writeFile(wb, `kontrol-pengiriman-sparepart-${tgl}.xlsx`);
-  toast('⬇ File Excel berhasil diunduh');
+  toast('⬇ File Excel berhasil diunduh (termasuk kolom BUKTI TERIMA)');
 }
 
-/* EXPORT: Tampilan Depan (per Grup) — INCLUDE BUKTI TERIMA */
 function exportFrontViewExcel(){
   const groups = getGroups();
   if(!groups.size){ toast('⚠️ Tidak ada data untuk di-export'); return; }
@@ -1575,7 +1464,7 @@ function exportFrontViewExcel(){
     'Bukti Transaksi Kirim',
     'Site',
     ...GROUP_FIELDS.map(f => f.label),
-    'Bukti Terima',
+    'BUKTI TERIMA',
     'Jumlah Item',
     'Total Qty'
   ];
@@ -1597,7 +1486,7 @@ function exportFrontViewExcel(){
     });
 
     const btList = [...new Set(items.map(d => String(d.buktiTerima || '').trim()).filter(Boolean))];
-    o['Bukti Terima'] = btList.length ? btList.join(', ') : '-';
+    o['BUKTI TERIMA'] = btList.length ? btList.join(', ') : '-';
 
     o['Jumlah Item'] = items.length;
     o['Total Qty']   = totalQty;
@@ -1631,7 +1520,6 @@ function exportFrontViewExcel(){
     ['Kata Kunci', $('#searchInput').value.trim() || '-'],
     [''],
     ['Catatan', 'Satu baris = satu Bukti Transaksi Kirim (grup)'],
-    ['Catatan', 'Kolom info pengiriman mengikuti nilai yang tampil di tabel utama'],
     ['Catatan', 'Kolom BUKTI TERIMA menampilkan semua nilai unik di grup (dipisah koma)'],
     ['Catatan', 'TCODE otomatis = 3 huruf pertama dari Bukti Transaksi Kirim']
   ];
@@ -1644,7 +1532,6 @@ function exportFrontViewExcel(){
   toast('⬇ File Excel tampilan depan berhasil diunduh');
 }
 
-/* EXPORT: Satu Grup */
 function exportGroupExcel(){
   if(!currentDetailKey) return;
   const items = data.filter(d => groupKey(d) === currentDetailKey);
@@ -1660,6 +1547,7 @@ function exportGroupExcel(){
     o['Nomor'] = idx + 1;
     return o;
   });
+  rows.forEach(r => { if(r['BUKTI TERIMA'] === undefined) r['BUKTI TERIMA'] = ''; });
 
   const ws = XLSX.utils.json_to_sheet(rows, { header: headers });
   ws['!cols'] = autoWidths(rows, headers);
@@ -1715,19 +1603,13 @@ function downloadTemplateExcel(){
     ['1. Isi data mulai dari baris ke-2 (baris ke-1 adalah header).'],
     ['2. Jangan mengubah nama kolom pada baris pertama.'],
     ['3. Kolom "Bukti Transaksi Kirim" berfungsi sebagai kunci pengelompokan.'],
-    ['4. Kolom INFO PENGIRIMAN ada di PALING KANAN (setelah Analisis SA):'],
-    ['   Nomor Surat Jalan ke P3 s/d TCODE — berlaku PER GRUP Bukti Transaksi Kirim.'],
-    ['   Cukup isi di salah satu baris, sistem memakai nilai pertama non-kosong.'],
-    ['5. Kolom TCODE otomatis terisi = 3 huruf pertama dari segmen pertama'],
-    ['   "Bukti Transaksi Kirim".'],
-    ['   Contoh: "KKG/KPG/SV/26/06/003" → "KKG", "TRU/KPG/SV/26/06/006" → "TRU".'],
-    ['   Kolom TCODE pada file boleh dikosongkan (akan diisi otomatis).'],
-    ['6. Kolom BUKTI TERIMA berada di antara "Invoice Ke HIT" dan "Analisis SA".'],
+    ['4. Kolom BUKTI TERIMA berada di antara "Invoice Ke HIT" dan "Analisis SA".'],
     ['   Kolom ini juga bisa diisi otomatis lewat tombol "Upload Bukti Terima".'],
+    ['5. Kolom INFO PENGIRIMAN ada di PALING KANAN (setelah Analisis SA):'],
+    ['   Nomor Surat Jalan ke P3 s/d TCODE — berlaku PER GRUP Bukti Transaksi Kirim.'],
+    ['6. Kolom TCODE otomatis terisi = 3 huruf pertama dari segmen pertama "Bukti Transaksi Kirim".'],
+    ['   Contoh: "KKG/KPG/SV/26/06/003" → "KKG", "TRU/KPG/SV/26/06/006" → "TRU".'],
     ['7. Format tanggal: YYYY-MM-DD. Untuk "Diubah Pada": YYYY-MM-DD HH:MM.'],
-    [''],
-    ['Catatan Export: Saat download dari aplikasi, kolom "Nomor" akan'],
-    ['dibuat ulang berurutan (1, 2, 3, …) direset per grup Bukti Transaksi.'],
     [''],
     ['Daftar Kolom (urutan di file Excel):'],
     ...headers.map((h,i)=>[`${i+1}. ${h}`])
@@ -1743,9 +1625,6 @@ function downloadTemplateExcel(){
   toast('📄 Template Excel berhasil diunduh');
 }
 
-/* =========================================================
-   IMPORT EXCEL
-   ========================================================= */
 function norm(str){
   return String(str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 }
@@ -1778,8 +1657,7 @@ const META_ALIASES = {
   nomorSuratJalanP3:   ['nomorsuratjalanp3','nomorsuratjalan kep3','nomorsuratjalan',
                         'nosuratjalanp3','nosj','nosuratjalan','suratjalan','nomorsj'],
   dikonfirmasiTanggal: ['dikonfirmasitanggal','tglkonfirmasi','tanggaldikonfirmasi'],
-  sjlKpgSby:           ['sjlkpgsby','sjlkpg-sby','suratjalankpgsby','sjlkpgsby',
-                        'sjl_kpg_sby','suratjalan_kpg_sby'],
+  sjlKpgSby:           ['sjlkpgsby','sjlkpg-sby','suratjalankpgsby','sjlkpgsby','sjl_kpg_sby','suratjalan_kpg_sby'],
   tglKirimKpgSby:      ['tglkirimkpgsby','tglkirimkpg-sby','tanggal kirim kpg sby','tgl_kirim_kpg_sby'],
   namaExpedisi:        ['namaexpedisi','expedisi','ekspedisi','kurir'],
   noResiExpedisi:      ['no resi / tracking expedisi','no resi expedisi','noresiexpedisi',
@@ -1832,9 +1710,7 @@ function mapMetaHeaders(headers){
 }
 
 function openImportModal(){
-  importRows = [];
-  importMapping = {};
-  importMetaMap = {};
+  importRows = []; importMapping = {}; importMetaMap = {};
   $('#fileInput').value = '';
   $('#fileChip').classList.remove('show');
   $('#previewBox').classList.remove('show');
@@ -1844,9 +1720,7 @@ function openImportModal(){
   document.querySelector('input[name="importMode"][value="append"]').checked = true;
   $('#importOverlay').classList.add('show');
 }
-function closeImportModal(){
-  $('#importOverlay').classList.remove('show');
-}
+function closeImportModal(){ $('#importOverlay').classList.remove('show'); }
 function handleFile(file){
   if(!file){ return; }
   const ext = file.name.split('.').pop().toLowerCase();
@@ -1898,9 +1772,7 @@ function handleFile(file){
               if(f.type === 'datetime-local'){
                 const pad = n => String(n).padStart(2,'0');
                 v = `${v.getFullYear()}-${pad(v.getMonth()+1)}-${pad(v.getDate())}T${pad(v.getHours())}:${pad(v.getMinutes())}`;
-              }else{
-                v = v.toISOString().slice(0,10);
-              }
+              }else{ v = v.toISOString().slice(0,10); }
             }
             v = (v === null || v === undefined) ? '' : String(v).trim();
             if(v && !importMetaMap[gk][f.key]) importMetaMap[gk][f.key] = v;
@@ -1911,10 +1783,7 @@ function handleFile(file){
 
       Object.keys(importMetaMap).forEach(k=>{
         const m = importMetaMap[k];
-        if(!m.tcode){
-          const d = deriveTcode(k);
-          if(d) m.tcode = d;
-        }
+        if(!m.tcode){ const d = deriveTcode(k); if(d) m.tcode = d; }
       });
 
       $('#fcMeta').textContent = (file.size/1024).toFixed(1) + ' KB · ' + importRows.length + ' baris siap diimport';
@@ -1929,7 +1798,7 @@ function handleFile(file){
         showAlert('Kolom "Bukti Transaksi Kirim" tidak ditemukan. Semua baris masuk ke grup "(Tanpa Bukti Transaksi Kirim)".', 'warn');
         $('#importConfirmBtn').disabled = false;
       }else if(!hasSite && !hasPart){
-        showAlert('Kolom "Site" dan "Part Number" tidak ditemukan. Periksa nama kolom pada file Excel.', 'err');
+        showAlert('Kolom "Site" dan "Part Number" tidak ditemukan.', 'err');
         $('#importConfirmBtn').disabled = true;
       }else{
         showAlert('✓ File berhasil dibaca. Periksa preview lalu klik "Import Sekarang".', 'info');
@@ -1950,8 +1819,7 @@ function showAlert(msg, type){
 }
 function renderImportPreview(headers){
   const previewKeys = ['nomor','buktiTransaksiKirim','nomorSuratJalanP3','sjlKpgSby','namaExpedisi','noResiExpedisi',
-                       'sjlSby','noTrukDriver',
-                       'site','partNumber','qty','statusServiceCall','buktiTerima'];
+                       'sjlSby','noTrukDriver','site','partNumber','qty','statusServiceCall','buktiTerima'];
   const allIdx = { ...importMapping, ...mapMetaHeaders(headers) };
   const cols = previewKeys.filter(k => allIdx[k] !== undefined);
   const useCols = cols.length ? cols : FIELDS.slice(0,6).map(f=>f.key);
@@ -1970,19 +1838,15 @@ function renderImportPreview(headers){
     const meta = importMetaMap[gk] || {};
     html += '<tr>' + useCols.map(k=>{
       let v;
-      if(GROUP_FIELDS.some(gf=>gf.key===k)){
-        v = meta[k] ?? '';
-      }else{
-        v = r[k] ?? '';
-      }
+      if(GROUP_FIELDS.some(gf=>gf.key===k)) v = meta[k] ?? '';
+      else v = r[k] ?? '';
       return `<td>${esc(v === '' ? '-' : v)}</td>`;
     }).join('') + '</tr>';
   });
   html += '</tbody></table>';
 
   if(importRows.length > 8){
-    html += `<div style="padding:8px 14px;font-size:11px;color:#64748b;background:#f8fafc;border-top:1px solid #e2e8f0">
-      ... dan ${importRows.length - 8} baris lainnya</div>`;
+    html += `<div style="padding:8px 14px;font-size:11px;color:#64748b;background:#f8fafc;border-top:1px solid #e2e8f0">... dan ${importRows.length - 8} baris lainnya</div>`;
   }
   $('#previewScroll').innerHTML = html;
   $('#previewBox').classList.add('show');
@@ -2008,10 +1872,7 @@ function confirmImport(){
 
   Object.keys(importMetaMap).forEach(k=>{
     const m = importMetaMap[k];
-    if(!m.tcode){
-      const d = deriveTcode(k);
-      if(d) m.tcode = d;
-    }
+    if(!m.tcode){ const d = deriveTcode(k); if(d) m.tcode = d; }
   });
 
   if(mode === 'replace'){
@@ -2033,15 +1894,11 @@ function confirmImport(){
   closeImportModal();
 }
 
-/* =========================================================
-   UPLOAD BUKTI TERIMA — AUTO-MATCH by Bukti Transaksi Kirim
-   ========================================================= */
 let btImportRows = [];
 let btMatches    = [];
 
 function openBuktiTerimaModal(){
-  btImportRows = [];
-  btMatches    = [];
+  btImportRows = []; btMatches = [];
   $('#btFileInput').value = '';
   $('#btFileChip').classList.remove('show');
   $('#btPreviewBox').classList.remove('show');
@@ -2050,17 +1907,12 @@ function openBuktiTerimaModal(){
   $('#btConfirmBtn').disabled = true;
   $('#buktiTerimaOverlay').classList.add('show');
 }
-
-function closeBuktiTerimaModal(){
-  $('#buktiTerimaOverlay').classList.remove('show');
-}
-
+function closeBuktiTerimaModal(){ $('#buktiTerimaOverlay').classList.remove('show'); }
 function btShowAlert(msg, type){
   const el = $('#btAlert');
   el.className = 'alert show ' + (type || 'info');
   el.textContent = msg;
 }
-
 function findHeader(headers, aliases){
   for(const h of headers){
     const n = norm(h);
@@ -2068,7 +1920,6 @@ function findHeader(headers, aliases){
   }
   return null;
 }
-
 function handleBuktiTerimaFile(file){
   if(!file) return;
   const ext = file.name.split('.').pop().toLowerCase();
@@ -2099,7 +1950,7 @@ function handleBuktiTerimaFile(file){
       const colPN  = findHeader(headers, ['partnumber','partno','pn','kodebarang','kode_part']);
 
       if(!colBTK || !colBT){
-        btShowAlert('❌ Kolom "Bukti Transaksi Kirim" dan/atau "Bukti Terima" tidak ditemukan di file.', 'err');
+        btShowAlert('❌ Kolom "Bukti Transaksi Kirim" dan/atau "BUKTI TERIMA" tidak ditemukan di file.', 'err');
         $('#btFcMeta').textContent = json.length + ' baris · kolom tidak lengkap';
         $('#btConfirmBtn').disabled = true;
         return;
@@ -2118,13 +1969,10 @@ function handleBuktiTerimaFile(file){
       }
 
       btMatches = [];
-      let totalUpdated = 0;
-      let unmatched    = 0;
-      let emptyBT      = 0;
+      let totalUpdated = 0, unmatched = 0, emptyBT = 0;
 
       btImportRows.forEach(r => {
         if(!r.buktiTerima){ emptyBT++; return; }
-
         const btkNorm = r.buktiTransaksiKirim.toLowerCase();
         const pnNorm  = r.partNumber.toLowerCase();
 
@@ -2135,9 +1983,8 @@ function handleBuktiTerimaFile(file){
           return true;
         });
 
-        if(matched.length === 0){
-          unmatched++;
-        }else{
+        if(matched.length === 0){ unmatched++; }
+        else{
           btMatches.push({
             buktiTransaksiKirim: r.buktiTransaksiKirim,
             buktiTerima:         r.buktiTerima,
@@ -2150,13 +1997,12 @@ function handleBuktiTerimaFile(file){
       });
 
       $('#btFcMeta').textContent = (file.size/1024).toFixed(1) + ' KB · ' + btImportRows.length + ' baris terbaca';
-
       renderBtPreview();
 
       const sum = $('#btSummaryAlert');
       sum.style.display = 'block';
       sum.className = 'alert show info';
-      sum.innerHTML = `✓ <b>${btMatches.length}</b> entri Bukti Terima cocok · akan meng-update <b>${totalUpdated}</b> baris data · <b>${unmatched}</b> entri tidak ditemukan${emptyBT ? ` · <b>${emptyBT}</b> baris tanpa Bukti Terima` : ''}.`;
+      sum.innerHTML = `✓ <b>${btMatches.length}</b> entri cocok · akan meng-update <b>${totalUpdated}</b> baris · <b>${unmatched}</b> tidak ditemukan${emptyBT ? ` · <b>${emptyBT}</b> tanpa BUKTI TERIMA` : ''}.`;
 
       $('#btConfirmBtn').disabled = btMatches.length === 0;
     }catch(err){
@@ -2167,20 +2013,14 @@ function handleBuktiTerimaFile(file){
   };
   reader.readAsBinaryString(file);
 }
-
 function renderBtPreview(){
   const el = $('#btPreviewScroll');
   if(!btMatches.length){
-    el.innerHTML = '<div style="padding:24px;text-align:center;color:#64748b">Tidak ada entri yang cocok dengan data existing.</div>';
+    el.innerHTML = '<div style="padding:24px;text-align:center;color:#64748b">Tidak ada entri yang cocok.</div>';
     $('#btPreviewBox').classList.add('show');
     return;
   }
-  let html = '<table><thead><tr>' +
-    '<th>Bukti Transaksi Kirim</th>' +
-    '<th>Part Number</th>' +
-    '<th>Bukti Terima</th>' +
-    '<th style="text-align:center">Baris Ter-update</th>' +
-    '</tr></thead><tbody>';
+  let html = '<table><thead><tr><th>Bukti Transaksi Kirim</th><th>Part Number</th><th>BUKTI TERIMA</th><th style="text-align:center">Baris</th></tr></thead><tbody>';
   btMatches.slice(0, 20).forEach(m => {
     html += `<tr>
       <td style="font-weight:600">${esc(m.buktiTransaksiKirim)}</td>
@@ -2197,42 +2037,28 @@ function renderBtPreview(){
   $('#btPreviewCount').textContent = btMatches.length + ' entri cocok';
   $('#btPreviewBox').classList.add('show');
 }
-
 function confirmBuktiTerimaImport(){
   if(!btMatches.length) return;
-
   let updated = 0;
   btMatches.forEach(m => {
     m.matchedIds.forEach(id => {
       const rec = data.find(d => d.id === id);
-      if(rec){
-        rec.buktiTerima = m.buktiTerima;
-        updated++;
-      }
+      if(rec){ rec.buktiTerima = m.buktiTerima; updated++; }
     });
   });
-
   saveData();
   renderTable();
   if(currentDetailKey && $('#detailOverlay').classList.contains('show')) renderDetail();
-
-  toast(`✓ ${updated} baris berhasil di-update dengan Bukti Terima`);
+  toast(`✓ ${updated} baris di-update dengan BUKTI TERIMA`);
   closeBuktiTerimaModal();
 }
 
-/* =========================================================
-   INIT (UI + EVENTS)
-   ========================================================= */
 function init(){
   $('#today').textContent = new Date().toLocaleDateString('id-ID',
     { weekday:'long', day:'numeric', month:'long', year:'numeric' });
 
-  loadData();
-  loadMeta();
-  buildMainHead();
-  buildForm();
-  buildMetaForm();
-  renderTable();
+  loadData(); loadMeta();
+  buildMainHead(); buildForm(); buildMetaForm(); renderTable();
 
   $('#searchInput').addEventListener('input', renderTable);
   $('#siteFilter').addEventListener('change', renderTable);
@@ -2264,7 +2090,6 @@ function init(){
     openMetaModal(key);
   });
 
-  /* Dropdown Export */
   $('#exportBtn').addEventListener('click', e=>{
     e.stopPropagation();
     $('#exportMenu').classList.toggle('show');
@@ -2290,8 +2115,7 @@ function init(){
   $('#importConfirmBtn').addEventListener('click', confirmImport);
   $('#importOverlay').addEventListener('click', e=>{ if(e.target.id === 'importOverlay') closeImportModal(); });
 
-  const dz = $('#dropZone');
-  const fi = $('#fileInput');
+  const dz = $('#dropZone'); const fi = $('#fileInput');
   dz.addEventListener('click', ()=> fi.click());
   dz.addEventListener('dragover', e=>{ e.preventDefault(); dz.classList.add('drag'); });
   dz.addEventListener('dragleave', ()=> dz.classList.remove('drag'));
@@ -2305,9 +2129,7 @@ function init(){
     if(f) handleFile(f);
   });
   $('#fcRemove').addEventListener('click', ()=>{
-    importRows = [];
-    importMapping = {};
-    importMetaMap = {};
+    importRows = []; importMapping = {}; importMetaMap = {};
     fi.value = '';
     $('#fileChip').classList.remove('show');
     $('#previewBox').classList.remove('show');
@@ -2316,7 +2138,6 @@ function init(){
     $('#importConfirmBtn').disabled = true;
   });
 
-  /* Upload Bukti Terima */
   $('#uploadBuktiTerimaBtn').addEventListener('click', openBuktiTerimaModal);
   $('#buktiTerimaCloseX').addEventListener('click', closeBuktiTerimaModal);
   $('#btCancelBtn').addEventListener('click', closeBuktiTerimaModal);
@@ -2325,8 +2146,7 @@ function init(){
     if(e.target.id === 'buktiTerimaOverlay') closeBuktiTerimaModal();
   });
 
-  const btdz = $('#btDropZone');
-  const btfi = $('#btFileInput');
+  const btdz = $('#btDropZone'); const btfi = $('#btFileInput');
   btdz.addEventListener('click', () => btfi.click());
   btdz.addEventListener('dragover', e => { e.preventDefault(); btdz.classList.add('drag'); });
   btdz.addEventListener('dragleave', () => btdz.classList.remove('drag'));
@@ -2340,8 +2160,7 @@ function init(){
     if(f) handleBuktiTerimaFile(f);
   });
   $('#btFcRemove').addEventListener('click', () => {
-    btImportRows = [];
-    btMatches    = [];
+    btImportRows = []; btMatches = [];
     btfi.value = '';
     $('#btFileChip').classList.remove('show');
     $('#btPreviewBox').classList.remove('show');
@@ -2365,9 +2184,6 @@ function init(){
   });
 }
 
-/* =========================================================
-   FIREBASE : AUTH + FIRESTORE
-   ========================================================= */
 const firebaseConfig = {
   apiKey: "AIzaSyCJXpd7hicPPiIMnNdTI5xPgVyBcNf5olo",
   authDomain: "kontrol-pengiriman-sparepart.firebaseapp.com",
@@ -2385,74 +2201,48 @@ const auth = firebase.auth();
 const db   = firebase.firestore();
 const DOC_REF = db.collection('kontrol').doc('main');
 
-let currentUser   = null;
-let fsReady       = false;
-let suppressPush  = false;
-let pushTimer     = null;
-let unsubSnap     = null;
-let appStarted    = false;
+let currentUser = null, fsReady = false, suppressPush = false, pushTimer = null, unsubSnap = null, appStarted = false;
 
 function usernameToEmail(u){
   const s = String(u || '').trim().toLowerCase();
   if(!s) return '';
   return s.includes('@') ? s : s + EMAIL_DOMAIN;
 }
-function emailToUsername(e){
-  return String(e || '').replace(EMAIL_DOMAIN, '');
-}
+function emailToUsername(e){ return String(e || '').replace(EMAIL_DOMAIN, ''); }
 
 const AUTH_ERRORS = {
-  'auth/invalid-email'              : 'Format username tidak valid.',
-  'auth/user-disabled'              : 'Akun ini dinonaktifkan. Hubungi admin.',
-  'auth/user-not-found'             : 'Username tidak ditemukan.',
-  'auth/wrong-password'             : 'Password salah.',
-  'auth/invalid-credential'         : 'Username atau password salah.',
-  'auth/invalid-login-credentials'  : 'Username atau password salah.',
-  'auth/too-many-requests'          : 'Terlalu banyak percobaan gagal. Coba lagi beberapa saat.',
-  'auth/network-request-failed'     : 'Koneksi internet bermasalah.',
-  'auth/operation-not-allowed'      : 'Metode login Email/Password belum diaktifkan di Firebase Console.'
+  'auth/invalid-email':'Format username tidak valid.',
+  'auth/user-disabled':'Akun dinonaktifkan.',
+  'auth/user-not-found':'Username tidak ditemukan.',
+  'auth/wrong-password':'Password salah.',
+  'auth/invalid-credential':'Username atau password salah.',
+  'auth/invalid-login-credentials':'Username atau password salah.',
+  'auth/too-many-requests':'Terlalu banyak percobaan.',
+  'auth/network-request-failed':'Koneksi internet bermasalah.',
+  'auth/operation-not-allowed':'Email/Password belum diaktifkan.'
 };
-function authMsg(err){
-  return AUTH_ERRORS[err && err.code] || (err && err.message) || 'Terjadi kesalahan.';
-}
+function authMsg(err){ return AUTH_ERRORS[err && err.code] || (err && err.message) || 'Terjadi kesalahan.'; }
 
 function bindLogin(){
   $('#loginForm').addEventListener('submit', async e=>{
     e.preventDefault();
-    const u    = $('#loginUser').value.trim();
-    const p    = $('#loginPass').value;
-    const msg  = $('#loginMsg');
-    const btn  = $('#loginBtn');
-
-    msg.className = 'login-msg';
-    msg.textContent = '';
-
-    if(!u || !p){
-      msg.className = 'login-msg err';
-      msg.textContent = 'Username dan password wajib diisi.';
-      return;
-    }
-
-    btn.disabled = true;
-    btn.textContent = '⏳ Memproses…';
-
+    const u = $('#loginUser').value.trim(), p = $('#loginPass').value;
+    const msg = $('#loginMsg'), btn = $('#loginBtn');
+    msg.className = 'login-msg'; msg.textContent = '';
+    if(!u || !p){ msg.className='login-msg err'; msg.textContent='Username dan password wajib diisi.'; return; }
+    btn.disabled = true; btn.textContent = '⏳ Memproses…';
     try{
       await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
       await auth.signInWithEmailAndPassword(usernameToEmail(u), p);
-      msg.className = 'login-msg ok';
-      msg.textContent = '✓ Berhasil masuk, memuat data…';
+      msg.className = 'login-msg ok'; msg.textContent = '✓ Berhasil masuk…';
     }catch(err){
       console.error(err);
-      msg.className = 'login-msg err';
-      msg.textContent = authMsg(err);
-      $('#loginPass').value = '';
-      $('#loginPass').focus();
+      msg.className = 'login-msg err'; msg.textContent = authMsg(err);
+      $('#loginPass').value = ''; $('#loginPass').focus();
     }finally{
-      btn.disabled = false;
-      btn.textContent = '🔐 Masuk';
+      btn.disabled = false; btn.textContent = '🔐 Masuk';
     }
   });
-
   $('#logoutBtn').addEventListener('click', async ()=>{
     if(!confirm('Keluar dari aplikasi?')) return;
     try{ await auth.signOut(); }catch(e){ console.error(e); }
@@ -2462,26 +2252,20 @@ function bindLogin(){
 function initAuth(){
   auth.onAuthStateChanged(async user=>{
     $('#loadingScreen').classList.remove('show');
-
     if(user){
       currentUser = user;
-
       const uname = emailToUsername(user.email || 'user');
-      $('#userName').textContent   = uname;
+      $('#userName').textContent = uname;
       $('#userAvatar').textContent = (uname.charAt(0) || 'U').toUpperCase();
       $('#userChip').classList.add('show');
-
       $('#loginScreen').classList.remove('show');
       $('#appWrap').style.display = '';
-
       $('#loginPass').value = '';
-
       await startApp();
       startFirestoreSync();
     }else{
       currentUser = null;
       stopFirestoreSync();
-
       $('#appWrap').style.display = 'none';
       $('#userChip').classList.remove('show');
       $('#loginScreen').classList.add('show');
@@ -2500,30 +2284,19 @@ async function startApp(){
 function startFirestoreSync(){
   if(unsubSnap) return;
   fsReady = false;
-
   unsubSnap = DOC_REF.onSnapshot(snap=>{
     if(snap.metadata.hasPendingWrites) return;
-
     const d = snap.data();
-
     suppressPush = true;
-
     if(d && Array.isArray(d.data) && d.data.length){
-      data      = d.data;
+      data = d.data;
       groupMeta = (d.groupMeta && typeof d.groupMeta === 'object') ? d.groupMeta : {};
       try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }catch(e){}
       try{ localStorage.setItem(META_KEY, JSON.stringify(groupMeta)); }catch(e){}
     }else{
-      suppressPush = false;
-      fsReady = true;
-      pushToFirestore();
-      return;
+      suppressPush = false; fsReady = true; pushToFirestore(); return;
     }
-
-    fsReady = false;
-    suppressPush = false;
-    fsReady = true;
-
+    fsReady = false; suppressPush = false; fsReady = true;
     if(!document.querySelector('.editable-cell.editing')){
       renderTable();
       if(currentDetailKey && $('#detailOverlay').classList.contains('show')) renderDetail();
@@ -2546,8 +2319,7 @@ function pushToFirestore(){
   clearTimeout(pushTimer);
   pushTimer = setTimeout(()=>{
     DOC_REF.set({
-      data,
-      groupMeta,
+      data, groupMeta,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
       updatedBy: currentUser.email || ''
     }).catch(err=>{
@@ -2557,9 +2329,6 @@ function pushToFirestore(){
   }, 600);
 }
 
-/* =========================================================
-   BOOTSTRAP
-   ========================================================= */
 bindLogin();
 initAuth();
 </script>
