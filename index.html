@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kontrol Pengiriman Sparepart</title>
+<title>Kontrol Pengiriman Sparepart Bekas</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -257,7 +257,7 @@
 <div class="login-screen" id="loginScreen">
   <div class="login-card">
     <div class="login-logo">📦</div>
-    <h1>Kontrol Pengiriman Sparepart</h1>
+    <h1>Kontrol Pengiriman Sparepart Bekas</h1>
     <div class="login-sub">Masuk untuk melanjutkan</div>
     <form id="loginForm" autocomplete="on">
       <div class="field">
@@ -286,7 +286,7 @@
 
 <div class="page-head">
   <div class="logo">📦</div>
-  <div><h1>Kontrol Pengiriman Sparepart</h1></div>
+  <div><h1>Kontrol Pengiriman Sparepart Bekas</h1></div>
   <div class="head-badge">📅 <span id="today"></span></div>
   <div class="user-chip" id="userChip">
     <div class="u-avatar" id="userAvatar">U</div>
@@ -1242,7 +1242,7 @@ function exportExcel(){
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Data Sparepart');
   const info = [
-    ['Laporan','Kontrol Pengiriman Sparepart'],
+    ['Laporan','Kontrol Pengiriman Sparepart Bekas'],
     ['Mode Export','Data Lengkap (per Item)'],
     ['Tanggal Export', new Date().toLocaleString('id-ID')],
     ['Diekspor Oleh', currentUser ? emailToUsername(currentUser.email) : '-'],
